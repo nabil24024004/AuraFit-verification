@@ -1,345 +1,133 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AuraFit AR — Email Confirmed</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    min-height: 100vh;
-    background: #04070f;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Syne', sans-serif;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .bg-grid {
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    animation: gridShift 20s linear infinite;
-  }
-  @keyframes gridShift {
-    0% { background-position: 0 0; }
-    100% { background-position: 40px 40px; }
-  }
-
-  .bg-glow {
-    position: fixed;
-    width: 600px;
-    height: 600px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(0,230,180,0.07) 0%, transparent 70%);
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-
-  .scan-line {
-    position: fixed;
-    left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0,230,180,0.4), transparent);
-    animation: scanLine 4s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes scanLine {
-    0%, 100% { top: -2px; opacity: 0; }
-    5% { opacity: 1; }
-    95% { opacity: 0.3; }
-    50% { top: 100vh; }
-  }
-
-  .card-wrap {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 48px 40px;
-    width: min(420px, 92vw);
-    animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) both;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .card-border {
-    position: absolute;
-    inset: 0;
-    border-radius: 24px;
-    background: linear-gradient(135deg, rgba(0,230,180,0.15), rgba(0,100,80,0.05) 50%, rgba(0,230,180,0.08));
-    border: 1px solid rgba(0,230,180,0.18);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .corner { position: absolute; width: 16px; height: 16px; }
-  .corner-tl { top: 12px; left: 12px; border-top: 1.5px solid rgba(0,230,180,0.8); border-left: 1.5px solid rgba(0,230,180,0.8); }
-  .corner-tr { top: 12px; right: 12px; border-top: 1.5px solid rgba(0,230,180,0.8); border-right: 1.5px solid rgba(0,230,180,0.8); }
-  .corner-bl { bottom: 12px; left: 12px; border-bottom: 1.5px solid rgba(0,230,180,0.8); border-left: 1.5px solid rgba(0,230,180,0.8); }
-  .corner-br { bottom: 12px; right: 12px; border-bottom: 1.5px solid rgba(0,230,180,0.8); border-right: 1.5px solid rgba(0,230,180,0.8); }
-
-  .inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
-
-  .brand-tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    font-weight: 300;
-    letter-spacing: 0.25em;
-    color: rgba(0,230,180,0.6);
-    text-transform: uppercase;
-    margin-bottom: 32px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .brand-tag::before, .brand-tag::after {
-    content: '';
-    display: block;
-    width: 20px;
-    height: 1px;
-    background: rgba(0,230,180,0.4);
-  }
-
-  .ring-wrap {
-    position: relative;
-    width: 96px;
-    height: 96px;
-    margin-bottom: 28px;
-  }
-
-  .ring-svg {
-    width: 96px;
-    height: 96px;
-    transform: rotate(-90deg);
-  }
-
-  .ring-bg {
-    fill: none;
-    stroke: rgba(255,255,255,0.06);
-    stroke-width: 2;
-  }
-
-  .ring-fill {
-    fill: none;
-    stroke: rgba(0,230,180,0.9);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 251.2;
-    stroke-dashoffset: 251.2;
-    animation: ringFill 1.2s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
-  }
-  @keyframes ringFill {
-    to { stroke-dashoffset: 0; }
-  }
-
-  .ring-glow {
-    fill: none;
-    stroke: rgba(0,230,180,0.25);
-    stroke-width: 6;
-    stroke-linecap: round;
-    stroke-dasharray: 251.2;
-    stroke-dashoffset: 251.2;
-    animation: ringFill 1.2s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
-  }
-
-  .check-icon {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    animation: checkAppear 0.4s ease 1.4s forwards;
-  }
-  @keyframes checkAppear {
-    to { opacity: 1; }
-  }
-
-  .check-svg {
-    width: 28px;
-    height: 28px;
-  }
-  .check-path {
-    fill: none;
-    stroke: rgba(0,230,180,1);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 30;
-    stroke-dashoffset: 30;
-    animation: drawCheck 0.4s ease 1.5s forwards;
-  }
-  @keyframes drawCheck {
-    to { stroke-dashoffset: 0; }
-  }
-
-  .heading {
-    font-family: 'Syne', sans-serif;
-    font-size: 26px;
-    font-weight: 800;
-    color: #f0faf7;
-    letter-spacing: -0.02em;
-    text-align: center;
-    margin-bottom: 6px;
-    opacity: 0;
-    animation: fadeUp 0.5s ease 1.6s forwards;
-  }
-
-  .sub {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: rgba(0,230,180,0.7);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-    opacity: 0;
-    animation: fadeUp 0.5s ease 1.7s forwards;
-  }
-
-  .divider {
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0,230,180,0.2), transparent);
-    margin-bottom: 24px;
-    opacity: 0;
-    animation: fadeUp 0.5s ease 1.8s forwards;
-  }
-
-  .body-text {
-    font-family: 'Syne', sans-serif;
-    font-size: 14px;
-    font-weight: 400;
-    color: rgba(200,220,215,0.7);
-    text-align: center;
-    line-height: 1.7;
-    margin-bottom: 8px;
-    opacity: 0;
-    animation: fadeUp 0.5s ease 1.9s forwards;
-  }
-
-  .app-name {
-    color: rgba(0,230,180,0.95);
-    font-weight: 600;
-    font-family: 'Syne', sans-serif;
-  }
-
-  .cta-row {
-    margin-top: 28px;
-    width: 100%;
-    opacity: 0;
-    animation: fadeUp 0.5s ease 2.1s forwards;
-  }
-
-  .cta-btn {
-    display: block;
-    width: 100%;
-    padding: 13px 0;
-    background: linear-gradient(135deg, rgba(0,230,180,0.15), rgba(0,180,140,0.1));
-    border: 1px solid rgba(0,230,180,0.35);
-    border-radius: 12px;
-    color: rgba(0,230,180,0.95);
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    text-decoration: none;
-    text-align: center;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-  }
-  .cta-btn:hover {
-    background: linear-gradient(135deg, rgba(0,230,180,0.22), rgba(0,180,140,0.16));
-    border-color: rgba(0,230,180,0.6);
-  }
-
-  .status-row {
-    margin-top: 20px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    opacity: 0;
-    animation: fadeUp 0.5s ease 2.2s forwards;
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(0,230,180,0.9);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.7); }
-  }
-  .status-text {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    color: rgba(0,230,180,0.5);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-</style>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Email Verified - BunkSafe</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'base-surface': '#E8EAF0',
+                        'surface-recessed': '#E0E2E8',
+                        'text-primary': '#1A2340',
+                        'text-secondary': '#6B7A99',
+                        'primary': '#6366F1',
+                        'emerald': '#10B981',
+                        'teal': '#00BFA5'
+                    },
+                    fontFamily: {
+                        sans: ['Nunito Sans', 'sans-serif'],
+                        data: ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Neumorphic Shadows aligned with BunkSafe Design System */
+        .neu-raised {
+            box-shadow: 8px 8px 16px #d1d3d9, -8px -8px 16px #ffffff;
+        }
+        .neu-inset {
+            box-shadow: inset 6px 6px 12px #d1d3d9, inset -6px -6px 12px #ffffff;
+        }
+        .neu-subtle-raised {
+            box-shadow: 4px 4px 8px #d1d3d9, -4px -4px 8px #ffffff;
+        }
+        .neu-button-raised {
+            box-shadow: 6px 6px 12px #d1d3d9, -6px -6px 12px #ffffff;
+        }
+        .neu-button-inset {
+            box-shadow: inset 4px 4px 8px #d1d3d9, inset -4px -4px 8px #ffffff;
+        }
+        
+        /* Smooth micro-animations */
+        @keyframes soft-pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.25;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0.45;
+            }
+        }
+        .pulse-ring {
+            animation: soft-pulse 2.5s infinite ease-in-out;
+        }
+    </style>
 </head>
-<body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
-  <div class="scan-line"></div>
+<body class="bg-base-surface text-text-primary antialiased min-h-screen w-full flex items-center justify-center p-6 select-none">
 
-  <div class="card-wrap">
-    <div class="card-border">
-      <div class="corner corner-tl"></div>
-      <div class="corner corner-tr"></div>
-      <div class="corner corner-bl"></div>
-      <div class="corner corner-br"></div>
-    </div>
+    <!-- Container Card (Raised Neumorphic Surface) -->
+    <main class="w-full max-w-md p-8 rounded-[32px] neu-raised bg-base-surface flex flex-col items-center text-center transition-all duration-300 transform hover:scale-[1.01]">
+        
+        <!-- Header Wordmark -->
+        <header class="mb-8">
+            <h2 class="font-data font-bold text-2xl tracking-tighter text-text-primary flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[26px] text-primary" style="font-variation-settings: 'FILL' 1, 'wght' 600;">school</span>
+                BunkSafe
+            </h2>
+        </header>
 
-    <div class="inner">
-      <div class="brand-tag">AuraFit AR</div>
+        <!-- Illustration Area (Verification success checkmark) -->
+        <section class="relative w-48 h-48 mb-8 flex items-center justify-center">
+            <!-- Pulsing outer neumorphic ring -->
+            <div class="absolute inset-0 bg-emerald rounded-full pulse-ring blur-lg"></div>
+            
+            <!-- Inset circular frame substrate -->
+            <div class="absolute w-40 h-40 rounded-full bg-base-surface neu-inset flex items-center justify-center">
+                <!-- Inner raised checkmark circle -->
+                <div class="w-28 h-28 rounded-full bg-base-surface neu-raised flex items-center justify-center transition-transform duration-300 hover:scale-105">
+                    <span class="material-symbols-outlined text-[64px] text-emerald" style="font-variation-settings: 'wght' 700;">check_circle</span>
+                </div>
+            </div>
+        </section>
 
-      <div class="ring-wrap">
-        <svg class="ring-svg" viewBox="0 0 96 96">
-          <circle class="ring-bg" cx="48" cy="48" r="40"/>
-          <circle class="ring-glow" cx="48" cy="48" r="40"/>
-          <circle class="ring-fill" cx="48" cy="48" r="40"/>
-        </svg>
-        <div class="check-icon">
-          <svg class="check-svg" viewBox="0 0 28 28">
-            <polyline class="check-path" points="6,14 12,20 22,9"/>
-          </svg>
-        </div>
-      </div>
+        <!-- Typography Messaging -->
+        <section class="flex flex-col gap-3 mb-8 px-2">
+            <h1 class="font-sans font-extrabold text-2xl tracking-tight text-text-primary">
+                Email Verified!
+            </h1>
+            <p class="font-sans font-medium text-[14px] leading-relaxed text-text-secondary">
+                Your BunkSafe account is now fully active. You can safely close this browser window and head back to the mobile application.
+            </p>
+        </section>
 
-      <h1 class="heading">Identity Verified</h1>
-      <p class="sub">Auth sequence complete</p>
+        <!-- Dynamic Action Button (Tactile Raised pill) -->
+        <footer class="w-full flex flex-col gap-4">
+            <a href="bunksafe://open" 
+               id="open-app-btn"
+               class="w-full bg-primary text-white font-bold text-[15px] py-4 px-6 rounded-full shadow-lg hover:bg-indigo-600 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2">
+                Open BunkSafe App
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'wght' 700;">arrow_forward</span>
+            </a>
+            
+            <a href="bunksafe://open"
+               class="font-sans font-bold text-[13px] text-text-secondary hover:text-text-primary transition-colors duration-150">
+                Please sign in to your app
+            </a>
+        </footer>
 
-      <div class="divider"></div>
+    </main>
 
-      <p class="body-text">Your email has been confirmed and your <span class="app-name">AuraFit AR</span> profile is now active.</p>
-      <p class="body-text" style="margin-top:6px;">Return to the app and sign in to begin your session.</p>
-
-      <div class="cta-row">
-        <a class="cta-btn" href="com.neosparkx.aurafit">Open AuraFit App</a>
-      </div>
-
-      <div class="status-row">
-        <div class="dot"></div>
-        <span class="status-text">Session ready · Secure channel</span>
-      </div>
-    </div>
-  </div>
+    <script>
+        // Tactile press interaction simulation for the primary link button
+        const btn = document.getElementById('open-app-btn');
+        btn.addEventListener('mousedown', () => {
+            btn.classList.add('scale-[0.97]');
+        });
+        btn.addEventListener('mouseup', () => {
+            btn.classList.remove('scale-[0.97]');
+        });
+    </script>
 </body>
 </html>
